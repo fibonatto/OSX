@@ -1,0 +1,12 @@
+#!/bin/bash
+# ~/.config/borders/bordersrc
+# Inicie com: brew services start borders  (remova o `borders &` do yabairc)
+
+options=(
+    style=square
+    width=3.0
+    active_color=0xff9a6f96
+    inactive_color=0x00000000
+)
+
+borders "${options[@]}"

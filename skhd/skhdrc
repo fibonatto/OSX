@@ -1,0 +1,97 @@
+#!/usr/bin/env sh
+
+# Modes
+:: default  : borders active_color=0xff9a6f96
+:: resize @ : borders active_color=0xffd75f5f
+:: window @ : borders active_color=0xffd7af5f
+
+hyper - r ; resize
+hyper - w ; window
+
+# Focus
+hyper - h    : yabai -m window --focus west  || yabai -m display --focus west
+hyper - j    : yabai -m window --focus south || yabai -m display --focus south
+hyper - k    : yabai -m window --focus north || yabai -m display --focus north
+hyper - l    : yabai -m window --focus east  || yabai -m display --focus east
+hyper - tab  : yabai -m window --focus recent
+
+hyper - 0x21 : yabai -m window --focus stack.prev || yabai -m window --focus prev || yabai -m window --focus last  # [
+hyper - 0x1E : yabai -m window --focus stack.next || yabai -m window --focus next || yabai -m window --focus first # ]
+hyper - 0x2B : yabai -m display --focus prev # ,
+hyper - 0x2F : yabai -m display --focus next # .
+
+# Workspaces
+hyper - 1 : yabai -m space --focus 1 || skhd -k "ctrl - 1" # terminal
+hyper - 2 : yabai -m space --focus 2 || skhd -k "ctrl - 2" # code
+hyper - 3 : yabai -m space --focus 3 || skhd -k "ctrl - 3" # web
+hyper - 4 : yabai -m space --focus 4 || skhd -k "ctrl - 4" # discord
+hyper - 5 : yabai -m space --focus 5 || skhd -k "ctrl - 5" # other
+hyper - 6 : yabai -m space --focus 6 || skhd -k "ctrl - 6" # media
+
+# Layout
+hyper - t     : yabai -m space --layout $(yabai -m query --spaces --space | jq -r 'if .type == "bsp" then "stack" else "bsp" end')
+hyper - f     : yabai -m window --toggle zoom-fullscreen
+hyper - 0x18  : yabai -m space --balance # =
+hyper - g     : yabai -m space --toggle padding; yabai -m space --toggle gap
+hyper - space : yabai -m window --toggle float --grid 4:4:1:1:2:2
+
+# Resize mode (Hyper + R)
+resize < h      : yabai -m window --resize left:-40:0  || yabai -m window --resize right:-40:0
+resize < j      : yabai -m window --resize bottom:0:40 || yabai -m window --resize top:0:40
+resize < k      : yabai -m window --resize top:0:-40   || yabai -m window --resize bottom:0:-40
+resize < l      : yabai -m window --resize right:40:0  || yabai -m window --resize left:40:0
+resize < 0x18   : yabai -m space --balance # =
+resize < escape ; default
+resize < return ; default
+resize < r      ; default
+
+# Window mode (Hyper + W)
+window < h         : yabai -m window --swap west
+window < j         : yabai -m window --swap south
+window < k         : yabai -m window --swap north
+window < l         : yabai -m window --swap east
+
+window < shift - h : yabai -m window --warp west
+window < shift - j : yabai -m window --warp south
+window < shift - k : yabai -m window --warp north
+window < shift - l : yabai -m window --warp east
+
+window < s         : yabai -m window --toggle split
+window < r         : yabai -m space --rotate 90
+window < x         : yabai -m space --mirror x-axis
+window < y         : yabai -m space --mirror y-axis
+window < f         : yabai -m window --toggle float --grid 4:4:1:1:2:2
+window < z         : yabai -m window --toggle zoom-fullscreen
+
+window < 1         : yabai -m window --space 1
+window < 2         : yabai -m window --space 2
+window < 3         : yabai -m window --space 3
+window < 4         : yabai -m window --space 4
+window < 5         : yabai -m window --space 5
+window < 6         : yabai -m window --space 6
+
+window < shift - 1 : yabai -m window --space 1; yabai -m space --focus 1
+window < shift - 2 : yabai -m window --space 2; yabai -m space --focus 2
+window < shift - 3 : yabai -m window --space 3; yabai -m space --focus 3
+window < shift - 4 : yabai -m window --space 4; yabai -m space --focus 4
+window < shift - 5 : yabai -m window --space 5; yabai -m space --focus 5
+window < shift - 6 : yabai -m window --space 6; yabai -m space --focus 6
+
+window < escape    ; default
+window < return    ; default
+window < w         ; default
+
+# Applications
+hyper - return       : /Applications/kitty.app/Contents/MacOS/kitty --single-instance -d ~
+hyper - d            : open -a /Applications/Discord.app
+hyper - e            : open -a /Applications/Emacs.app
+hyper - b            : open -a /Applications/Safari.app
+hyper - s            : open -a /Applications/Stremio.app
+hyper - p            : open -a /Applications/PhotoCraft.app
+hyper - m            : open -a /Applications/mpv.app --args "$(pbpaste)"
+hyper - 0x32         : ~/.local/bin/scratch # `
+hyper - a            : /Applications/kitty.app/Contents/MacOS/kitty --title key-popup -o confirm_os_window_close=0 /bin/sh /Users/bonatto/.local/bin/key-popup
+cmd + shift - return : ~/Scripts/qtb.sh
+
+# System
+hyper - 0 : skhd --reload; yabai --restart-service

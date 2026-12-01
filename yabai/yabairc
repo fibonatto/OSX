@@ -1,0 +1,62 @@
+#!/usr/bin/env sh
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+# Idempotent helpers
+rule() {
+    label=$1; shift
+    yabai -m rule --remove "$label" 2>/dev/null
+    yabai -m rule --add label="$label" "$@"
+}
+
+signal() {
+    yabai -m signal --remove "$1" 2>/dev/null
+    yabai -m signal --add label="$1" event="$2" action="$3"
+}
+
+# Global settings
+yabai -m config \
+    layout                bsp \
+    window_gap            4 \
+    top_padding           4 \
+    bottom_padding        4 \
+    left_padding          4 \
+    right_padding         4 \
+    focus_follows_mouse   autofocus \
+    window_opacity        on \
+    normal_window_opacity 0.90
+
+# Workspaces
+space_count=$(yabai -m query --spaces | jq 'length')
+if [ "$space_count" -lt 6 ]; then
+    echo "yabai: expected 6 spaces, found $space_count" >&2
+fi
+
+i=1
+for label in terminal code web discord other media; do
+    yabai -m space "$i" --label "$label" 2>/dev/null
+    i=$((i + 1))
+done
+
+yabai -m config --space media layout float 2>/dev/null
+
+# Application routing
+rule space-terminal app="^(kitty|iTerm2|Terminal)$" title!="^(key-popup|scratch)$" space=terminal
+rule space-code     app="^(Emacs|Xcode)$"                  space=code
+rule space-web      app="^(Safari|LibreWolf|Search)$"      space=web
+rule space-discord  app="^Discord$"                        space=discord
+rule space-other    app="^(Mail|WhatsApp|PhotoCraft)$"     space=other
+rule space-media    app="^(Stremio|Music|TV|Steam)$"       space=media
+
+# Floating windows
+rule float-system   app="^(System Settings|Calculator|Archive Utility|Finder|Activity Monitor|App Store|Installer)$" manage=off
+rule float-apps     app="^(Simulator|mpv)$" manage=off
+rule float-popup    title="^(key-popup|scratch)$" manage=off grid=6:6:1:1:4:4
+
+# Signals
+signal refocus-destroyed window_destroyed 'yabai -m query --windows --window >/dev/null 2>&1 || yabai -m window --focus mouse'
+signal refocus-minimized window_minimized 'yabai -m query --windows --window >/dev/null 2>&1 || yabai -m window --focus mouse'
+# signal load-sa dock_did_restart 'sudo yabai --load-sa'
+
+yabai -m rule --apply
+echo "yabai: configuration loaded"
